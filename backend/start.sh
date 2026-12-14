@@ -17,4 +17,11 @@ if [ ! -x .venv/bin/fastapi ]; then
 fi
 
 source .venv/bin/activate
-exec .venv/bin/fastapi "${1:-dev}"
+if [ "${1:-dev}" = dev ]; then
+  # Auto-reload watches the folder it starts in, so start in rag/ (not backend/, whose .venv has thousands of
+  # folders), and poll for changes instead of using Linux file watchers, which editors often use up
+  # ("OS file watch limit reached").
+  cd rag
+  WATCHFILES_FORCE_POLLING=true exec ../.venv/bin/fastapi dev ../main.py
+fi
+exec .venv/bin/fastapi "$1"
